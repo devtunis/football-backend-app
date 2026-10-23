@@ -5,13 +5,14 @@
   "main": "index.js",
   "type": "module",
   "scripts": {
-     
-    "start": "nodemon --ignore 'workers/**' --exec tsx Server.js"
+    "start": "nodemon --ignore 'workers/**' Server.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1152.0",
+    "@aws-sdk/s3-request-presigner": "^3.1152.0",
     "bcrypt": "^6.0.0",
     "connect-timeout": "^1.9.1",
     "cookie": "^2.0.1",

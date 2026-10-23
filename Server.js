@@ -18,11 +18,13 @@ import http from "http"
 import * as cookie from "cookie"
 import timeout from "connect-timeout";
 
+ 
 
 import RoutesCreateRooms from "./routes/createRooms.routes.js"
 import RotuesCreateMatch from "./routes/createEventsRoom.routes.js"
 import RouteUseProfile   from "./routes/profile.routes.js"
 import RouteUseUpload from "./routes/uploadVideo.routes.js"
+import PresSigned from "./routes/s3-pre-signed.routes.js"
 import { limiter } from "./Limter/Limter.js";
 
 
@@ -36,7 +38,7 @@ const app = express()
 // app.use(limiter)
 app.use(json(
     {
-        limit:"100kb"
+        limit:"100mb"
     }
 ))
  
@@ -45,6 +47,8 @@ app.use(cors({
   credentials: true,
 }));
 
+
+ 
 
 app.use(cookieParser())
 CustomDns()
@@ -100,7 +104,7 @@ io.use((socket, next) => {
         return next(new Error("invalid token"))
     }
 
-    console.log(verify)
+     
     
 
     socket.data  = verify.user_name || null
@@ -120,13 +124,8 @@ io.on("connection",async(socket)=>{
 
 
 
-    if(!socket.data)
-    {
-        console.log("socket run 117")
-
-       socket.emit("auth_error",{
-        reason: "TOKEN_EXPIRED"
-       })
+    if(!socket.data){
+        socket.emit("auth_error",{reason: "TOKEN_EXPIRED"})
         return
     }
 
@@ -516,21 +515,18 @@ app.post("/api/deleteCookies",(_, res) => {
  
 
 
-
 // Create Routers  room
 app.use("/room",verifyJWT,RoutesCreateRooms)
 app.use("/create",verifyJWT,RotuesCreateMatch)
 app.use("/profile",verifyJWT,RouteUseProfile)
  
 // upload video
+ 
+app.use("/upload",verifyJWT,RouteUseUpload(onlineUsers,io))
 
-
-app.use("/upload",verifyJWT,RouteUseUpload)
+app.use("/s3",PresSigned)
 
  
-
-
-
 
 
 
@@ -544,74 +540,16 @@ app.use("/upload",verifyJWT,RouteUseUpload)
  
 
 
-// const Broker = cp.fork('./BrokerMessageJob/broker.js');
 
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-// let eventClient  
  
- 
-
  
 
 
  
-
-
-// function Producer(BrokerMessages,payload){
-   
-//     BrokerMessages.send(payload)
-// }
-
-
-// Broker.on("message",det=>console.log(det,"579"))
-
-
-// app.post("/api/upload/video",verifyJWT,(req,res)=>{
-    
-//     const {img} = req.body 
-//     // this send it to redis
-//     Producer(Broker,
-//         {
-//             userid:req.user.id,
-//             test:"test!!", 
-//             img
-
-//         }
-//     )
-//     return res.status(200).json({status :"Processing"})
-    
-// })
-
-
-
-// app.get("/events/result", (req, res) => {
-//   res.setHeader("Content-Type", "text/event-stream");
-//   res.setHeader("Cache-Control", "no-cache");
-//   res.setHeader("Connection", "keep-alive");
-
-//    eventClient = res;
-//    req.on("close", () => {
-//     eventClient = null;
-//   });
  
-
- 
-// });
-
-
 
 
 

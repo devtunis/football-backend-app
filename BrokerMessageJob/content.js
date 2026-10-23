@@ -30,25 +30,27 @@ process.on("message", async (stream) => {
     
         if (process.connected) {
         const VectorImage  = await BufferImage(stream.stream.img)
-        const anlyseAi = await  AnalyzeImage(VectorImage)
-          
+        const respAiCategorie = await  AnalyzeImage(VectorImage)
+       
         process.send({
             ...stream,
             status: "Completed",
             worker: 'worker${NumberWorker}',
-            result:anlyseAi,
+            result:respAiCategorie,
         
         });
         } else {
         console.log("IPC channel is closed, cannot send result");
         }
     } catch (err) {
-        console.error(err);
+     
+
 
         if (process.connected) {
-        process.send({
-            type: "failed",
-            worker:  'worker${NumberWorker}',
+         process.send({
+            ...stream,
+            status: "failed",
+            worker:  'worker1',
         });
         } else {
         console.log("IPC channel is closed, cannot send error");

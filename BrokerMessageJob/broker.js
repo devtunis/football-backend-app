@@ -130,10 +130,16 @@ function listenWorkes(workerManger){
           
 		   console.log("-------------------------------------------------------")
 		   //console.log(result,"result wroker")
+		  
 		   if(result.status=="Completed"){
 			Register.delete(result.worker)
 			process.send(result)
 		   }
+		 
+			else{
+		    Register.delete(result.worker)
+			process.send(result)
+			}
 
 		   
 		  
@@ -142,9 +148,9 @@ function listenWorkes(workerManger){
 
 
 
-               const MakeWorkerAlive =  workerManger.find(item => item.worker === result.worker && item.stauts ==="good")
+           const MakeWorkerAlive =  workerManger.find(item => item.worker === result.worker && item.stauts ==="good")
 			   
-                MakeWorkerAlive.available = true
+           MakeWorkerAlive.available = true
        
 
 			const getAliveWorker = getAvailableWorker(workerManger)
@@ -205,8 +211,17 @@ function listenWorker (w){
 			{
 				Register.delete(w.worker)
 				w.available = true
-			}
 
+					process.send(result)
+			}
+			else{
+
+				Register.delete(w.worker)
+				w.available = true
+
+					process.send(result)
+			
+			}
 			 
 				
 				if(PendingJob.length>0 && w.available){
