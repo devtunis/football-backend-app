@@ -1,8 +1,7 @@
  
 
 import mongoose from "mongoose"
-
-
+import { ExpiredTime } from "./expired.model";
 
 const SchemaReels = new mongoose.Schema({
     roomId:{type:String,required:true},  
@@ -19,10 +18,13 @@ const SchemaReels = new mongoose.Schema({
     visibilty : {type:String,default:"public"},
     categorie : {type:String,default:"other"},
     status :{type:String,default:"processing"},
+    bucket :{type:String},
+    key:{type:String},
 
 
     videoLink : {type:String},
     fileName:{type:String},
+    urlExpiresAt : {type:Date ,default:()=>Date.now()+ExpiredTime(7)},
   
  
    createdAt: { 

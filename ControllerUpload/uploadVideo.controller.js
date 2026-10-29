@@ -4,9 +4,10 @@ import  Reels from "../ReelsModels/Reels.js"
 
  const isError = (...args) => args.some(arg =>!arg )
 
+ 
 export const uploadVideoController = async(req,res) => {
-    const {videoId,caption,roomId,duration,videoLink,fileName,size} = req.body 
-    if(isError(videoId,caption,roomId,duration,videoLink,fileName,size))
+    const {videoId,caption,roomId,duration,videoLink,fileName,size,bucket,key} = req.body 
+    if(isError(videoId,caption,roomId,duration,videoLink,fileName,size,bucket,key))
     {
         return res.status(404).json({
             message:"missing fields"
@@ -22,7 +23,9 @@ export const uploadVideoController = async(req,res) => {
             duration,
             videoLink,
             fileName,
-            size
+            size,
+            bucket,
+            key
         })
 
         await UploadVideo.save()
