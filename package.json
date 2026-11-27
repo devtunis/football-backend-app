@@ -6,7 +6,6 @@
   "type": "module",
   "scripts": {
     "start": "nodemon --ignore 'workers/**' --exec tsx Server.js"
-    
   },
   "keywords": [],
   "author": "",
@@ -14,6 +13,7 @@
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1152.0",
     "@aws-sdk/s3-request-presigner": "^3.1152.0",
+    "@google/genai": "^3.6.1",
     "bcrypt": "^6.0.0",
     "connect-timeout": "^1.9.1",
     "cookie": "^2.0.1",

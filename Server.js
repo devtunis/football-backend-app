@@ -98,11 +98,10 @@ io.use((socket, next) => {
 
 
     const verify = verifyJWTComingSocket(HeaderCookies.token)
+   
 
-    if(verify ==="missing token") {
+    if(verify ==="missing token")    return next(new Error("invalid token"))
 
-        return next(new Error("invalid token"))
-    }
 
      
     
@@ -527,9 +526,7 @@ app.use("/upload",verifyJWT,RouteUseUpload(onlineUsers,io))
 app.use("/s3",PresSigned)
 
  
-
-
-
+ 
  
  
 

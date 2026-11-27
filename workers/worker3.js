@@ -12,6 +12,7 @@ process.on("message", async (stream) => {
         if (process.connected) {
         const VectorImage  = await BufferImage(stream.stream.img)
         const respAiCategorie = await  AnalyzeImage(VectorImage)
+        
        
         process.send({
             ...stream,
@@ -24,7 +25,7 @@ process.on("message", async (stream) => {
         console.log("IPC channel is closed, cannot send result");
         }
     } catch (err) {
-     
+     console.log(err)     
 
 
         if (process.connected) {

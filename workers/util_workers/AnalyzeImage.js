@@ -1,46 +1,23 @@
 
-import { Ollama } from "ollama";
+import { GoogleGenAI } from "@google/genai";
 import "dotenv/config";
 
-const ollama = new Ollama({
-  host: "https://ollama.com",
-  headers: {
-    Authorization: `Bearer ${process.env.OLLAMA_API_KEY}`,
-  },
+const ai = new GoogleGenAI({
+  apiKey: process.env.GEMINI_API_KEY,
 });
 
 export const AnalyzeImage = async (imageBuffers) => {
-  
   const frames = Array.isArray(imageBuffers)
     ? imageBuffers
     : [imageBuffers];
-  
 
   if (frames.length === 0) {
     throw new Error("At least one image frame is required.");
   }
 
-  const images = frames.map((frame) => {
-    if (Buffer.isBuffer(frame)) {
-      return frame.toString("base64");
-    }
-   
-
-    if (typeof frame === "string") {
-      // Supports Base64 strings and data URLs.
-      return frame.replace(/^data:image\/[^;]+;base64,/, "");
-    }
-
-    throw new Error("Each frame must be a Buffer or Base64 string.");
-  });
-
-  const response = await ollama.chat({
-    model: "gemma4:31b-cloud",
-    messages: [
-      {
-        role: "user",
-        
-        content: `Analyze the provided image and identify all relevant categories that describe its content.
+  const contents = [
+    {
+           text: `Analyze the provided image and identify all relevant categories that describe its content.
 
 First, generate a comprehensive list of relevant categories, including the main subject, subcategories, broader concepts, and related visual elements.
 
@@ -60,19 +37,37 @@ Do not return JSON, quotation marks, explanations, or Markdown.
 Example output: landscape|nature|scenery|grassland|meadow|outdoors|rural|countryside|hills|greenery|trees|mountains => nature
 
 Analyze the image and return the categories followed by the single final category.`.trim(),
-
-        
-        images,
-      },
-    ],
-    stream: false,
-    options: {
-      temperature: 0,
+      
     },
+    ...frames.map((frame) => {
+      let base64;
+
+      if (Buffer.isBuffer(frame)) {
+        base64 = frame.toString("base64");
+      } else if (typeof frame === "string") {
+        base64 = frame.replace(
+          /^data:image\/[^;]+;base64,/,
+          ""
+        );
+      } else {
+        throw new Error(
+          "Each frame must be a Buffer or Base64 string."
+        );
+      }
+
+      return {
+        inlineData: {
+          mimeType: "image/jpeg",
+          data: base64,
+        },
+      };
+    }),
+  ];
+
+  const response = await ai.models.generateContent({
+    model: "gemini-3.1-flash-lite",
+    contents,
   });
 
-  const category = response.message.content.trim();
-
-   
-  return category;
+  return response.text;
 };
