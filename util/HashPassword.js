@@ -20,15 +20,3 @@ export async function hashToken(token) {
         .update(token)
         .digest("hex");
 }
-
-export async function hashPasswordfn(Password) {
-       return crypto
-        .createHash("sha256")
-        .update(Password)
-        .digest("hex");
-}
-
-
-
- 
- 

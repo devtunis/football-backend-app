@@ -3,11 +3,11 @@ import 'dotenv/config';
 import { ConnectionTodb } from "./ConnectionBd/connectionbd.js";
 import { CustomDns } from "./CustomDns/CustomDns.js";
 import { generateJWT } from "./Jwt/createJwt.js";
-import { verifyJWT, verifyJWTComingSocket } from "./middleware/verifytoken.js";
+import { verifyJWT } from "./middleware/verifytoken.js";
 import cors from "cors"
 import User from "./Models/User.js";
 import { httpStatusCodes } from "./Status/httpStatusCodes.js";
-import { hashPasswordfn, HashPasword, hashToken, VerifyPassword } from "./util/HashPassword.js";
+import {  HashPasword, hashToken, VerifyPassword } from "./util/HashPassword.js";
 import cookieParser  from "cookie-parser"
 import { createRefreshToken } from "./Jwt/createRefreshToken.js";
 import refresh_token from "./Models/refresh_tokens.js";
@@ -15,7 +15,7 @@ import { v4 as uuidv4 } from 'uuid';
 import { verifyTokenRefresh } from "./middleware/verifyTokenRefresh.js";
 import { Server } from "socket.io";
 import http from "http"
-import * as cookie from "cookie"
+ 
 import timeout from "connect-timeout";
 
  
@@ -28,7 +28,9 @@ import PresSigned from "./routes/s3-pre-signed.routes.js"
 import { limiter } from "./Limter/Limter.js";
 
 
- import cp from "node:child_process"
+  
+import { useAuth } from "./middleware/useAuth.middlware.js";
+import { HandelConnect, HandelDisconnect } from "./middleware/useConnection.middlware.js";
 
 
 
@@ -72,153 +74,19 @@ const io = new Server(server,{
 const onlineUsers = new Map()
 const offLineUsers = new  Map()
 
-
-
+ 
 
 
  
  //Middlware
-io.use((socket, next) => {
-    const cookieHeader = socket?.handshake?.headers?.cookie
-    if(!cookieHeader){
-         return next(new Error("Missing cookies"));
-    }
-
-    const HeaderCookies = cookie?.parseCookie(cookieHeader)
-
-
-    if(!HeaderCookies)  {
-    return next(new Error("missing cookies"))
-    }
-
-
-
-
-
-
-
-    const verify = verifyJWTComingSocket(HeaderCookies.token)
-   
-
-    if(verify ==="missing token")    return next(new Error("invalid token"))
-
-
-     
-    
-
-    socket.data  = verify.user_name || null
-    socket.data2  = verify|| null
-
-    next()
-
-
-
-
-
-
-});
+io.use(useAuth)
 io.on("connection",async(socket)=>{
-
-
-
-
-
-    if(!socket.data){
-        socket.emit("auth_error",{reason: "TOKEN_EXPIRED"})
-        return
-    }
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-    const anyy = socket.data // here by username this anny
-
-
-    if(anyy){
-
-    console.log("connected ⚡",socket.id)
-
-     if(!onlineUsers.has(anyy)){
-             onlineUsers.set(socket.data , [])
-
-      }
-
-
-      offLineUsers.set(socket.id , anyy)
-      onlineUsers.get(anyy).push({
-         socktId : socket.id ,
-        // img:socket.data2.img
-
-        }
-
-        )
-
-      console.log(onlineUsers.size,"✅","length")
-
-      console.log(onlineUsers,"✅","accept")
-
-
-
-
-
-
-
-
-      io.emit("online",[...onlineUsers].map((item)=>({key:item[0],value:item[1]})))
-
-    }
-
-
-
+ 
+      HandelConnect(io,socket,onlineUsers,offLineUsers)
 
     socket.on("disconnect",()=>{
-
-        const username = offLineUsers.get(socket.id);
-
-        if(!username) return;
-
-
-        const sockets = onlineUsers.get(username) || [];
-
-
-        const newSockets = sockets.filter(
-            id => id.socktId !== socket.id
-        );
-
-
-        if(newSockets.length === 0){
-            onlineUsers.delete(username);
-        }else{
-            onlineUsers.set(username,newSockets);
-        }
-
-
-        offLineUsers.delete(socket.id);
-
-          io.emit("online",[...onlineUsers].map((item)=>({key:item[0],value:item[1]})))
-          console.log("disconnect:", socket.id);
-          console.log(onlineUsers.size,"🌹");
-          console.log(onlineUsers,"disconnect")
-});
+      HandelDisconnect(io,socket,onlineUsers,offLineUsers)
+    })
 })
 
 
@@ -292,7 +160,7 @@ app.post("/login",async(req,res)=>{
                         httpOnly: true,
                         secure: false,
                         sameSite: "lax",
-                          maxAge: 30 * 24 * 60 * 60 * 1000, // 30 يوم
+                       maxAge: 30 * 24 * 60 * 60 * 1000, // 30 يوم
                 });
 
 
@@ -332,7 +200,7 @@ app.post("/login",async(req,res)=>{
 app.post("/ReinitializingToken",async(req,res)=>{
     try{
 
-        const CookiesRefreshToken = req.cookies.RefreshToken
+        const CookiesRefreshToken = req?.cookies?.RefreshToken
 
         if(!CookiesRefreshToken){
            return res.status(400).json({
@@ -411,9 +279,9 @@ app.post("/create",async(req,res)=>{
         // insert to database
 
         const hashedPassword = await HashPasword(user_password);
-      const uuid = uuidv4()
+       const uuid = uuidv4()
 
-        const user = new User({
+         const user = new User({
                 id : uuid ,
                 user_name: user_name,
                 psuedoName:user_name.includes("_")?user_name.split("_")[0] : user_name,
@@ -508,8 +376,7 @@ app.post("/api/deleteCookies",(_, res) => {
   });
   res.sendStatus(200);
 });
-
-
+ 
  
  
 
@@ -523,7 +390,7 @@ app.use("/profile",verifyJWT,RouteUseProfile)
  
 app.use("/upload",verifyJWT,RouteUseUpload(onlineUsers,io))
 
-app.use("/s3",PresSigned)
+app.use("/s3",verifyJWT,PresSigned)
 
  
  
@@ -555,5 +422,3 @@ app.use("/s3",PresSigned)
 
 const GateWay =  process.env.PORT || 3000;
 server.listen(GateWay,()=>console.log(`Server Runing at ${GateWay}`))
-
- 

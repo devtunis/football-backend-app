@@ -4,6 +4,9 @@ import { fileURLToPath } from "node:url";
 import User from "../Models/User";
 import refresh_token from "../Models/refresh_tokens";
 import Reels from "../ReelsModels/Reels";
+import { writeFile } from 'node:fs/promises';
+import { readFile } from "node:fs/promises";
+
 
 function Producer(BrokerMessages,payload){
    
@@ -25,7 +28,17 @@ function ListenWorkerResult(){
 
 
  Broker.on("message",async(message)=>{
-    console.log(message,"test",userId.id)
+       console.log(message.result,"test",userId.id)
+    let oldData = "";
+
+try {
+    oldData = await readFile("example.txt", "utf8");
+} catch (error) {
+    if (error.code !== "ENOENT") throw error;
+}const newData = oldData + message.result + "\n";
+
+await writeFile("example.txt", newData);
+       
     const UpdateReelsCategorie = await Reels.findOneAndUpdate({
     roomId : message.stream.roomId,
     videoId:message.stream.videoId,
@@ -75,7 +88,3 @@ export  const uploadController = (onlineUsers,io) => {
  
 
 }
- 
-
- 
- 

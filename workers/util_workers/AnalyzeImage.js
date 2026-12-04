@@ -11,32 +11,29 @@ export const AnalyzeImage = async (imageBuffers) => {
     ? imageBuffers
     : [imageBuffers];
 
+
   if (frames.length === 0) {
     throw new Error("At least one image frame is required.");
   }
 
   const contents = [
     {
-           text: `Analyze the provided image and identify all relevant categories that describe its content.
-
-First, generate a comprehensive list of relevant categories, including the main subject, subcategories, broader concepts, and related visual elements.
-
-Then, review the entire list and choose ONE final category that is the most popular, widely recognized, and commonly used by people to describe or search for this type of image.
+           text: `Analyze the provided image and identify exactly 5 relevant categories that describe its content.
 
 Requirements:
+- Return exactly 5 categories.
+- Order categories from most relevant to least relevant.
+- Use short, commonly recognized category names.
+- Do not include duplicates or unrelated terms.
+- Do not use spaces within category names.
+- Separate categories using |.
+- The 5th category must be the most popular and widely recognized description of the image.
+- Append => before the final category.
+- Return only one plain-text string.
+- No explanations, JSON, quotation marks, or Markdown.
 
-Include all relevant categories without duplicates or unrelated terms.
-Order the categories by relevance, with the most important categories first.
-Choose the final category based on the overall image content, common terminology, and likely popularity in image searches.
-The final category must be one of the categories already included in your list.
-Append the final category at the end using the format => final_category.
-Do not claim actual search popularity without search data.
-Return only one plain-text string, with categories separated by |.
-Do not return JSON, quotation marks, explanations, or Markdown.
-
-Example output: landscape|nature|scenery|grassland|meadow|outdoors|rural|countryside|hills|greenery|trees|mountains => nature
-
-Analyze the image and return the categories followed by the single final category.`.trim(),
+Example output:
+landscape|nature|scenery|grassland|=>nature`.trim(),
       
     },
     ...frames.map((frame) => {
